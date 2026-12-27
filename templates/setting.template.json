@@ -1,0 +1,22 @@
+{
+  "toolSearchMode": "auto",
+  "memoryEnabled": false,
+  "messageStreamShowReasoning": true,
+  "messageStreamShowTodos": true,
+  "agentAlwaysBackgroundEnabled": true,
+  "zcodeInteractionBehavior": "queue",
+  "askUserQuestionAutoResolutionEnabled": true,
+  "nativeSearchEnhancementsEnabled": true,
+  "totalTokensReminderEnabled": true,
+  "pluginAutoRecommendationEnabled": false,
+  "modelIoFullRetentionEnabled": false,
+  "keepAwakeWhileRunning": false,
+  "autoDownloadAndInstallUpdates": true,
+  "receivePreviewUpdates": true,
+  "terminalInheritSystemProfile": true,
+  "embeddedBrowserAllowInsecureCertificates": false,
+  "fileTreeHtmlClickOpensBrowser": false,
+  "browserUseDefaultBrowser": "iab",
+  "desktopChromiumHardwareAccelerationEnabled": true,
+  "closeToTrayOnWindows": false
+}

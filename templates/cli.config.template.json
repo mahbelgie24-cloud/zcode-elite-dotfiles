@@ -1,0 +1,69 @@
+{
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "stdio",
+        "command": "cmd",
+        "args": ["/c", "npx", "-y", "@upstash/context7-mcp"],
+        "env": {}
+      },
+      "memory": {
+        "type": "stdio",
+        "command": "cmd",
+        "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-memory"],
+        "env": {
+          "MEMORY_FILE_PATH": "{{TARGET}}\\memory\\memory.json"
+        }
+      },
+      "playwright": {
+        "type": "stdio",
+        "command": "cmd",
+        "args": ["/c", "npx", "-y", "@playwright/mcp"],
+        "env": {}
+      }
+    }
+  },
+  "hooks": {
+    "enabled": true,
+    "timeoutMs": 15000,
+    "maxOutputBytes": 32768,
+    "events": {
+      "PreToolUse": [
+        {
+          "matcher": "Bash",
+          "hooks": [
+            {
+              "type": "process",
+              "command": "{{PYTHON}}",
+              "args": ["{{HOOK_PRETOOLUSE}}"],
+              "timeoutMs": 5000,
+              "statusMessage": "elite-guard: checking command",
+              "enabled": true,
+              "onError": "deny"
+            }
+          ]
+        }
+      ],
+      "PostToolUse": [
+        {
+          "matcher": "Edit|Write",
+          "hooks": [
+            {
+              "type": "process",
+              "command": "{{PYTHON}}",
+              "args": ["{{HOOK_POSTTOOLUSE}}"],
+              "timeoutMs": 20000,
+              "statusMessage": "elite-guard: format on edit",
+              "enabled": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "plugins": {
+    "enabledPlugins": {
+      "image-search@zcode-plugins-official": false
+    }
+  }
+}

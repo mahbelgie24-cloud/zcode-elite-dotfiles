@@ -1,0 +1,29 @@
+# Secrets / credentials — never commit
+**/credentials.json
+**/credential-source
+**/provider_config.json
+**/auth.json
+**/certs/
+*.key
+*.pem
+**/.env
+**/.env.*
+
+# User data / state — never commit
+**/MEMORY.md
+**/memory.json
+**/workspace/
+**/logs/
+**/db.sqlite*
+**/onboarding-record.json
+**/telemetry-state.json
+**/plugins/cache/
+**/plugins/data/
+**/cli/agents/
+
+# Build / runtime noise
+**/node_modules/
+**/__pycache__/
+*.bundle
+*.zip
+*.tmp

@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""PostToolUse(Edit|Write) formatter — formats the edited file only when the
+project explicitly opts in, so repo style is never fought.
+
+Opt-in rules:
+  .go  -> gofmt (canonical; runs whenever gofmt exists)
+  .rs  -> rustfmt (canonical; runs whenever rustfmt exists)
+  .py  -> ruff/black only if ruff.toml / pyproject [tool.ruff|tool.black]
+  js/ts/css/html/json/md-like -> prettier only if a prettier config or
+      a prettier dependency exists in the project
+  .sh  -> shfmt whenever shfmt exists
+
+Never raises: any error is swallowed (exit 0 always).
+"""
+import sys
+import json
+import os
+import shutil
+import subprocess
+
+JS_EXTS = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs",
+           ".json", ".css", ".scss", ".html"}
+PRETTIER_CFGS = (".prettierrc", ".prettierrc.json", ".prettierrc.yml",
+                 ".prettierrc.yaml", ".prettierrc.js", ".prettierrc.cjs",
+                 ".prettierrc.mjs", ".prettierrc.toml",
+                 "prettier.config.js", "prettier.config.cjs",
+                 "prettier.config.mjs", "prettier.config.ts")
+
+
+def read_file(path):
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as fh:
+            return fh.read()
+    except Exception:
+        return ""
+
+
+def find_project(path):
+    cur = os.path.dirname(os.path.abspath(path))
+    for _ in range(8):
+        for marker in (".git", "package.json", "pyproject.toml", "go.mod", "Cargo.toml"):
+            if os.path.exists(os.path.join(cur, marker)):
+                return cur
+        parent = os.path.dirname(cur)
+        if parent == cur:
+            return cur
+        cur = parent
+    return cur
+
+
+def run(cmd, cwd):
+    try:
+        subprocess.run(cmd, capture_output=True, timeout=20, cwd=cwd)
+    except Exception:
+        pass
+
+
+def main():
+    try:
+        data = json.load(sys.stdin)
+    except Exception:
+        return
+    tool_input = data.get("tool_input") or data.get("input") or {}
+    if not isinstance(tool_input, dict):
+        return
+    path = str(tool_input.get("file_path") or tool_input.get("path") or "")
+    if not path or not os.path.isfile(path):
+        return
+
+    ext = os.path.splitext(path)[1].lower()
+    project = find_project(path)
+
+    def project_has(*names):
+        return any(os.path.exists(os.path.join(project, n)) for n in names)
+
+    if ext == ".go" and shutil.which("gofmt"):
+        run(["gofmt", "-w", path], project)
+        return
+    if ext == ".rs" and shutil.which("rustfmt"):
+        run(["rustfmt", path], project)
+        return
+    if ext == ".py":
+        conf = read_file(os.path.join(project, ".ruff.toml")) or \
+            read_file(os.path.join(project, "ruff.toml")) or \
+            read_file(os.path.join(project, "pyproject.toml"))
+        if shutil.which("ruff") and ("[tool.ruff" in conf or
+                                     project_has(".ruff.toml", "ruff.toml")):
+            run(["ruff", "format", "--quiet", path], project)
+        elif shutil.which("black") and "[tool.black]" in conf:
+            run(["black", "--quiet", path], project)
+        return
+    if ext in JS_EXTS:
+        pkg = read_file(os.path.join(project, "package.json"))
+        has_cfg = project_has(*PRETTIER_CFGS) or '"prettier"' in pkg
+        if has_cfg and shutil.which("prettier"):
+            run(["prettier", "--write", "--log-level", "silent", path], project)
+        return
+    if ext == ".sh" and shutil.which("shfmt"):
+        run(["shfmt", "-w", path], project)
+
+
+main()
+sys.exit(0)
