@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Restores a ZCode config backup created by install.sh (Linux / macOS).
+# Windows users: run uninstall.ps1 instead.
+set -euo pipefail
+
+TARGET_DIR="${ZCODE_HOME:-$HOME/.zcode}"
+BACKUP_DIR=""
+FORCE=0
+
+usage() {
+  cat <<'EOF'
+Usage: ./uninstall.sh [--backup DIR] [--target DIR] [--force]
+
+  --backup DIR   Backup directory to restore (default: newest ~/.zcode-backup-*)
+  --target DIR   ZCode config directory (default: $HOME/.zcode, or $ZCODE_HOME)
+  --force        Restore even if a ZCode process appears to be running
+  -h, --help     Show this help
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --backup)
+      BACKUP_DIR="${2:?--backup needs a directory}"
+      shift 2
+      ;;
+    --target)
+      TARGET_DIR="${2:?--target needs a directory}"
+      shift 2
+      ;;
+    --force)
+      FORCE=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      usage
+      exit 2
+      ;;
+  esac
+done
+
+if [ "$FORCE" -eq 0 ] && pgrep -x zcode >/dev/null 2>&1; then
+  echo "ZCode is running. Close it and re-run, or pass --force." >&2
+  exit 1
+fi
+
+if [ -z "$BACKUP_DIR" ]; then
+  BACKUP_DIR="$(ls -dt "$HOME"/.zcode-backup-* 2>/dev/null | head -n 1 || true)"
+fi
+if [ -z "$BACKUP_DIR" ] || [ ! -d "$BACKUP_DIR" ]; then
+  echo "No .zcode-backup-* directory found under $HOME" >&2
+  exit 1
+fi
+
+printf 'Restoring from %s into %s\n' "$BACKUP_DIR" "$TARGET_DIR"
+mkdir -p "$TARGET_DIR"
+cp -a "$BACKUP_DIR/." "$TARGET_DIR/"
+printf 'Restored.\n'
+printf 'Files that did not exist in the backup (e.g. newly added skills or hooks) were left in place;\n'
+printf 'delete them manually if you want a clean ZCode state.\n'

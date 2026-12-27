@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Apply ZCode Elite templates into a target ~/.zcode directory (Windows).
+"""Apply ZCode Elite templates into a target ~/.zcode directory.
+
+Works on Windows, Linux and macOS: the Windows-style MCP launch command in the
+template (`cmd /c npx ...`) is rewritten to plain `npx` on POSIX systems, and
+all paths are resolved for the current platform.
 
 Merges (never replaces) existing config files so the recipient keeps their
 own account/login/projects state.
 
 Usage:
-  python apply.py --target C:\\Users\\<user>\\.zcode \
-                  --python python [--python-prefix -3]
+  python apply.py --target /home/user/.zcode --templates templates --python python3
+  python apply.py --target C:\\Users\\<user>\\.zcode --templates templates --python python
 """
 import argparse
 import json
 import os
 import shutil
 import sys
+
+IS_WINDOWS = os.name == "nt"
 
 
 def load_json(path, default):
@@ -80,10 +86,19 @@ def main():
     cli_values = {
         "TARGET": target,
         "PYTHON": args.python,
+        "MEMORY_FILE": os.path.join(target, "memory", "memory.json"),
         "HOOK_PRETOOLUSE": os.path.join(target, "hooks", "block-dangerous.py"),
         "HOOK_POSTTOOLUSE": os.path.join(target, "hooks", "format-on-edit.py"),
     }
     cli_override = substitute(cli_template, cli_values)
+
+    if not IS_WINDOWS:
+        # Template uses `cmd /c npx -y <pkg>`; POSIX runs npx directly.
+        for server in cli_override.get("mcp", {}).get("servers", {}).values():
+            cmd, cmd_args = server.get("command"), server.get("args", [])
+            if cmd == "cmd" and cmd_args[:2] == ["/c", "npx"]:
+                server["command"] = "npx"
+                server["args"] = cmd_args[2:]
 
     prefix = [p for p in args.python_prefix.split() if p]
     for event_groups in cli_override.get("hooks", {}).get("events", {}).values():

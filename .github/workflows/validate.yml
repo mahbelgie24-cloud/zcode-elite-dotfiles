@@ -1,0 +1,78 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint (python, shell, json)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate JSON templates
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+          files = sorted(glob.glob('templates/*.json'))
+          for path in files:
+              with open(path, encoding='utf-8') as fh:
+                  json.load(fh)
+              print(f'[ok] {path}')
+          if not files:
+              sys.exit('no template files found')
+          PY
+
+      - name: Python syntax
+        run: python3 -m py_compile scripts/apply.py zcode/hooks/*.py
+
+      - name: Shell syntax
+        run: bash -n install.sh uninstall.sh
+
+      - name: ShellCheck
+        run: shellcheck install.sh uninstall.sh
+
+  powershell-syntax:
+    name: syntax (powershell)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Parse PowerShell scripts
+        shell: pwsh
+        run: |
+          $failed = $false
+          foreach ($file in @('install.ps1', 'uninstall.ps1')) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile(
+              (Join-Path $PWD $file), [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Host "$file: $($_.Message)" -ForegroundColor Red }
+              $failed = $true
+            } else {
+              Write-Host "[ok] $file" -ForegroundColor Green
+            }
+          }
+          if ($failed) { exit 1 }
+
+  secret-scan:
+    name: secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

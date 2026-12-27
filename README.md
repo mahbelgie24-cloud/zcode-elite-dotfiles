@@ -1,9 +1,15 @@
-# ZCode — Elite Mode (dotfiles for Windows 11)
+# ZCode — Elite Mode (dotfiles)
 
-حزمة إعدادات جاهزة تنقل بيئة تطوير ZCode "Elite Mode" إلى جهاز Windows 11 جديد:
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue.svg)](#التثبيت)
+[![validate](https://github.com/mahbelgie24-cloud/zcode-elite-dotfiles/actions/workflows/validate.yml/badge.svg)](https://github.com/mahbelgie24-cloud/zcode-elite-dotfiles/actions/workflows/validate.yml)
+
+حزمة إعدادات جاهزة تنقل بيئة تطوير ZCode "Elite Mode" إلى جهاز جديد:
 السلوك العام التلقائي في كل المحادثات، الوكلاء الفرعيون، الأوامر، المهارات،
 الـhooks، خوادم MCP، وإعدادات التطبيق — **بدون** أي مفاتيح API أو حسابات أو
 مشاريع أو جلسات أو ذاكرة شخصية.
+
+يدعم **Windows 11** (`install.ps1`) و **Linux / macOS** (`install.sh`).
 
 ## المتطلبات (كلها مجانية)
 
@@ -16,8 +22,10 @@
 
 ## التثبيت
 
+### Windows 11
+
 1. أغلق ZCode تماماً (بما في ذلك أيقونة النظام).
-2. انسخ المجلد إلى الجهاز (استنساخ من مستودع خاص أو فكّ zip من USB).
+2. انسخ المجلد إلى الجهاز (استنساخ من المستودع أو فكّ zip).
    إذا حمّلت zip من الإنترنت وفشل التشغيل بسبب الحظر، شغّل مرة واحدة:
    ```powershell
    Get-ChildItem -Recurse | Unblock-File
@@ -32,6 +40,20 @@
    - ينسخ `AGENTS.md`, `agents/`, `commands/`, `skills/` (35 مهارة كمجلدات حقيقية)، `hooks/`،
    - **يدمج** (لا يستبدل) `cli\config.json` و`v2\setting.json` مع الحفاظ على حسابك وتسجيلات دخولك،
    - يختبر hook الحماية تلقائياً.
+
+### Linux / macOS
+
+```bash
+git clone https://github.com/mahbelgie24-cloud/zcode-elite-dotfiles.git
+cd zcode-elite-dotfiles
+./install.sh            # أو: bash install.sh
+```
+
+- المسار الافتراضي: `~/.zcode` (يمكن تغييره بـ `--target DIR` أو `ZCODE_HOME=...`).
+- إن كان ZCode يعمل: أغلقه أو مرّر `--force`.
+- يتحقق من `python3` و`npx`، يأخذ نسخة احتياطية في `~/.zcode-backup-<timestamp>`،
+  ينسخ الملفات، ثم يدمج القوالب بمسارات Linux/macOS (`npx` مباشرة بدل `cmd /c npx`).
+- للتراجع: `./uninstall.sh` (أو `--backup DIR` لنسخة محددة).
 
 ### خطوات يدوية بعد التثبيت
 
@@ -50,6 +72,10 @@
    '{"tool_input":{"command":"rm -rf /"}}' | python "$env:USERPROFILE\.zcode\hooks\block-dangerous.py"
    echo $LASTEXITCODE   # يجب أن يطبع 2
    ```
+   أو من bash/zsh:
+   ```bash
+   echo '{"tool_input":{"command":"rm -rf /"}}' | python3 ~/.zcode/hooks/block-dangerous.py; echo $?   # 2
+   ```
 2. **السلوك العام**: افتح محادثة جديدة — يجب أن يلتزم الوكيل بسلوك Elite Mode
    (العربية، خطة قبل التنفيذ، مراجعة، تحقق، صفر تكلفة).
 3. **الأوامر**: `/elite`, `/research`, `/review-full`, `/verify`.
@@ -66,12 +92,15 @@
 
 ```
 zcode-elite-dotfiles/
-├── install.ps1                 # مثبّت Windows 11
-├── uninstall.ps1               # استرجاع أحدث نسخة احتياطية
+├── install.ps1 / uninstall.ps1   # Windows 11
+├── install.sh  / uninstall.sh    # Linux / macOS
+├── LICENSE                       # MIT
+├── SECURITY.md / CONTRIBUTING.md
+├── .github/workflows/validate.yml # CI: JSON/Python/Shell/PowerShell + gitleaks
 ├── templates/
-│   ├── cli.config.template.json   # MCP + hooks + plugins (مسارات Windows)
+│   ├── cli.config.template.json   # MCP + hooks + plugins (تُحوَّل حسب النظام)
 │   └── setting.template.json      # مفاتيح تفضيلات عامة فقط
-├── scripts/apply.py            # دمج القوالب في الإعدادات الموجودة
+├── scripts/apply.py            # دمج القوالب في الإعدادات الموجودة (cross-platform)
 └── zcode/
     ├── AGENTS.md               # السلوك العام (Elite Mode)
     ├── agents/                 # 7 وكلاء فرعيين
@@ -91,8 +120,9 @@ zcode-elite-dotfiles/
 
 ## الترخيص والمراجع
 
-- الإعدادات والسكربتات والأوامر والوكلاء: عمل أصلي، مفتوح للاستخدام الحر.
+- السكربتات والإعدادات والأوامر والوكلاء: عمل أصلي بترخيص [MIT](LICENSE).
 - المهارات (35) منسوخة من مستودعات مفتوحة المصدر — القائمة والتراخيص في [ATTRIBUTION.md](ATTRIBUTION.md).
+- المساهمة: [CONTRIBUTING.md](CONTRIBUTING.md) | الإبلاغ عن ثغرة: [SECURITY.md](SECURITY.md).
 
 ## ملاحظات Windows
 
@@ -114,7 +144,15 @@ zcode-elite-dotfiles/
 ## التراجع
 
 ```powershell
+# Windows
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
 # أو لنسخة محددة:
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1 -BackupDir "$env:USERPROFILE\.zcode-backup-20261227-120000"
+```
+
+```bash
+# Linux / macOS
+./uninstall.sh
+# أو لنسخة محددة:
+./uninstall.sh --backup ~/.zcode-backup-20261227-120000
 ```
