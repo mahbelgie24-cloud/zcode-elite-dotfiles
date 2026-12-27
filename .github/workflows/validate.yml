@@ -100,8 +100,11 @@ jobs:
         shell: pwsh
         run: |
           Install-Module PSScriptAnalyzer -Force -Scope CurrentUser -Repository PSGallery
-          $issues = Invoke-ScriptAnalyzer -Path ./install.ps1, ./uninstall.ps1 -Severity Error
-          if ($issues) {
+          $issues = @()
+          foreach ($file in @('./install.ps1', './uninstall.ps1')) {
+            $issues += Invoke-ScriptAnalyzer -Path $file -Severity Error
+          }
+          if ($issues.Count -gt 0) {
             $issues | Format-Table -AutoSize
             exit 1
           }
