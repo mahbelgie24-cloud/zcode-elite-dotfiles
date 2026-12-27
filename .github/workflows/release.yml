@@ -1,0 +1,80 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: test, package, attest, release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Run test suite
+        run: |
+          python3 -m py_compile scripts/apply.py zcode/hooks/*.py tests/*.py
+          python3 -m unittest discover -s tests -v
+
+      - name: Validate templates and shell syntax
+        run: |
+          python3 - <<'PY'
+          import glob, json, sys
+          files = sorted(glob.glob('templates/*.json'))
+          for path in files:
+              with open(path, encoding='utf-8') as fh:
+                  json.load(fh)
+          if not files:
+              sys.exit('no template files found')
+          PY
+          bash -n install.sh uninstall.sh
+          shellcheck install.sh uninstall.sh
+
+      - name: Package clean release archives
+        run: |
+          set -euo pipefail
+          name="zcode-elite-dotfiles-${GITHUB_REF_NAME}"
+          mkdir -p dist
+          # Tracked files only: excludes .git, untracked files and dev artifacts.
+          git archive --format=tar.gz --prefix="${name}/" -o "dist/${name}.tar.gz" HEAD
+          git archive --format=zip --prefix="${name}/" -o "dist/${name}.zip" HEAD
+          (cd dist && sha256sum *.tar.gz *.zip > SHA256SUMS)
+          ls -lh dist
+
+      - name: Attest build provenance (SLSA)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.zip
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+        with:
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/SHA256SUMS
+          generate_release_notes: true
+          make_latest: true
+          fail_on_unmatched_files: true

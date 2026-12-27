@@ -117,6 +117,8 @@ mkdir -p "$TARGET_DIR"
 cp -f "$SOURCE_DIR/AGENTS.md" "$TARGET_DIR/AGENTS.md"
 for dir in agents commands skills; do
   mkdir -p "$TARGET_DIR/$dir"
+  # Repo ships real directories; replace stale symlinks from older installs.
+  find "$TARGET_DIR/$dir" -mindepth 1 -maxdepth 1 -type l -delete
   cp -a "$SOURCE_DIR/$dir/." "$TARGET_DIR/$dir/"
   ok "$dir"
 done

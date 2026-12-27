@@ -19,6 +19,28 @@ Open a private [security advisory](https://github.com/mahbelgie24-cloud/zcode-el
 public issue for security problems. Include the affected file, impact, and a
 minimal reproduction.
 
+## Release integrity
+
+- **Signed commits and tags**: maintainers sign commits and tags with an
+  Ed25519 SSH key (`SHA256:GqDLXQo3dCFcls1TsHiOmJ4zVYhD3b5AI0Xc4gn31+U`).
+  The public key is published in [`.github/allowed_signers`](.github/allowed_signers).
+  Verify locally:
+  ```bash
+  git -c gpg.ssh.allowedSignersFile=.github/allowed_signers log --show-signature -1
+  git -c gpg.ssh.allowedSignersFile=.github/allowed_signers tag -v v1.1.0
+  ```
+- **Attested release artifacts**: archives (`.tar.gz`, `.zip`) are built in
+  GitHub Actions from the signed tag and attested with SLSA build provenance
+  via `actions/attest-build-provenance`. Verify a downloaded archive:
+  ```bash
+  gh attestation verify zcode-elite-dotfiles-v1.1.0.tar.gz \
+    -R mahbelgie24-cloud/zcode-elite-dotfiles
+  sha256sum -c SHA256SUMS
+  ```
+- **Immutable releases** (recommended setting): enable *Settings → General →
+  Releases → Enable release immutability*; once enabled, published releases
+  cannot be modified or have assets replaced after publication.
+
 ## Scope
 
 - **Hooks** (`zcode/hooks/*.py`) are a defense-in-depth guard, not a sandbox.

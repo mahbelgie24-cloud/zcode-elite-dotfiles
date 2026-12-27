@@ -6,18 +6,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
 ### Changed
 
 - Refactored `zcode/AGENTS.md` into a ~1.1k-token core constitution using
   Progressive Disclosure (58 -> 49 lines, ~2,376 -> ~1,091 cl100k tokens);
   domain procedures moved to skills.
 - Added anti-loop circuit breakers to the execution protocol.
+- `install.sh` now replaces stale symlinks in `~/.zcode/skills` with real
+  directories, so syncing an existing install works.
 
 ### Added
 
 - `elite-ui-standards`, `elite-zero-cost`, `elite-guardrails`,
   `elite-runtime-policy` skills (migrated verbatim from `AGENTS.md`).
 - `deep-research` now embeds the core research invariants from `AGENTS.md`.
+- `release.yml` workflow: tests, clean archives (`.tar.gz` / `.zip`),
+  `SHA256SUMS`, SLSA build provenance via `actions/attest-build-provenance`,
+  and GitHub Release creation on `v*` tags.
+- `.github/allowed_signers` publishing the SSH signing key for local
+  verification of signed commits and tags.
+
+### Security
+
+- Commits and tags are SSH-signed (Ed25519).
+- Release artifacts carry SLSA build provenance attestations.
+- Repository ruleset requires signed commits on `main`.
 
 ## [1.0.0] - 2026-12-27
 

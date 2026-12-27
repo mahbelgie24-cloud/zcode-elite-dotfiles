@@ -1,0 +1,4 @@
+# SSH signing key for commits and tags (Ed25519).
+# Verify locally: git -c gpg.ssh.allowedSignersFile=.github/allowed_signers tag -v v1.1.0
+# Fingerprint: SHA256:GqDLXQo3dCFcls1TsHiOmJ4zVYhD3b5AI0Xc4gn31+U
+mahbelgie24-cloud@users.noreply.github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEVyt2kajywsZ69dFWrKoS6JiUPruO+b7mKIzCrTli9h
