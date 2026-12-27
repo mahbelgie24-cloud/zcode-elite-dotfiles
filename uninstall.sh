@@ -44,7 +44,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ "$FORCE" -eq 0 ] && pgrep -x zcode >/dev/null 2>&1; then
+if [ "$FORCE" -eq 0 ] && command -v pgrep >/dev/null 2>&1 && pgrep -ix '^zcode$' >/dev/null 2>&1; then
   echo "ZCode is running. Close it and re-run, or pass --force." >&2
   exit 1
 fi
@@ -58,7 +58,10 @@ if [ -z "$BACKUP_DIR" ]; then
   done
 fi
 if [ -z "$BACKUP_DIR" ] || [ ! -d "$BACKUP_DIR" ]; then
-  echo "No .zcode-backup-* directory found under $HOME" >&2
+  echo "No .zcode-backup-* directory found under $HOME - nothing to restore." >&2
+  echo "This usually means install.sh ran on a fresh config (no previous files)." >&2
+  echo "Manual cleanup: remove the hooks block from $TARGET_DIR/cli/config.json and delete" >&2
+  echo "  $TARGET_DIR/AGENTS.md, agents/, commands/, skills/, hooks/ that you do not want." >&2
   exit 1
 fi
 

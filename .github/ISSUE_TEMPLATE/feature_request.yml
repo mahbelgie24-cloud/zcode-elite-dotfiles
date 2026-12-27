@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement to the ZCode Elite Mode environment
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or painful today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What would you change or add? Keep it portable (Windows + Linux + macOS) and free of secrets.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: This does not require paid services (zero-cost policy).
+          required: true
+        - label: This contains no secrets, personal paths, or user data.
+          required: true

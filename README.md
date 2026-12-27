@@ -37,7 +37,7 @@
 4. السكربت:
    - يتحقق من Python (و Node.js) ويطبع أوامر `winget` إن غابا،
    - يأخذ نسخة احتياطية لأي إعدادات موجودة في `%USERPROFILE%\.zcode-backup-<timestamp>`،
-   - ينسخ `AGENTS.md`, `agents/`, `commands/`, `skills/` (35 مهارة كمجلدات حقيقية)، `hooks/`،
+   - ينسخ `AGENTS.md`, `agents/`, `commands/`, `skills/` (34 مهارة كمجلدات حقيقية)، `hooks/`،
    - **يدمج** (لا يستبدل) `cli\config.json` و`v2\setting.json` مع الحفاظ على حسابك وتسجيلات دخولك،
    - يختبر hook الحماية تلقائياً.
 
@@ -51,6 +51,7 @@ cd zcode-elite-dotfiles
 
 - المسار الافتراضي: `~/.zcode` (يمكن تغييره بـ `--target DIR` أو `ZCODE_HOME=...`).
 - إن كان ZCode يعمل: أغلقه أو مرّر `--force`.
+- لمعاينة ما سيحدث دون تعديل: `./install.sh --dry-run` (أو `install.ps1 -WhatIf` على Windows).
 - يتحقق من `python3` و`npx`، يأخذ نسخة احتياطية في `~/.zcode-backup-<timestamp>`،
   ينسخ الملفات، ثم يدمج القوالب بمسارات Linux/macOS (`npx` مباشرة بدل `cmd /c npx`).
 - للتراجع: `./uninstall.sh` (أو `--backup DIR` لنسخة محددة).
@@ -81,32 +82,42 @@ cd zcode-elite-dotfiles
 3. **الأوامر**: `/elite`, `/research`, `/review-full`, `/verify`.
 4. **الوكلاء**: `elite-architect`, `elite-code-reviewer`, `elite-critic`,
    `elite-debugger`, `elite-researcher`, `elite-security-auditor`, `elite-ui-reviewer`.
-5. **المهارات**: 35 مهارة ظاهرة في قائمة المهارات.
+5. **المهارات**: 34 مهارة ظاهرة في قائمة المهارات.
 6. **MCP**: أدوات `context7`, `memory`, `playwright` تعمل (تحتاج Node.js واتصال إنترنت
    أول مرة لتنزيل الحزم عبر `npx`).
 7. **الإعدادات**: `toolSearchMode = auto`، `memoryEnabled = false`،
    عرض التفكير والمهام، والوكلاء في الخلفية.
-8. تأكد أن `%USERPROFILE%\.zcode\cli\config.json` لا يحتوي أي مسار من جهاز المصدر.
+   (المفاتيح الموجودة مسبقاً في `setting.json` لا تُستبدل — تُملأ الفجوات فقط.)
+8. **تأكيد عمل الـhooks داخل ZCode**: بعد إعادة تشغيل التطبيق نفّذ أمراً تجريبياً
+   أو اطّلع على سجل الـhooks — يجب أن يظهر `elite-guard: checking command`.
+   هذا الاختبار لا يمكن أتمتته في CI.
+9. تأكد أن `%USERPROFILE%\.zcode\cli\config.json` لا يحتوي أي مسار من جهاز المصدر.
 
 ## البنية
 
 ```
 zcode-elite-dotfiles/
-├── install.ps1 / uninstall.ps1   # Windows 11
-├── install.sh  / uninstall.sh    # Linux / macOS
+├── install.ps1 / uninstall.ps1   # Windows 11 (يدعم -WhatIf)
+├── install.sh  / uninstall.sh    # Linux / macOS (يدعم --dry-run)
 ├── LICENSE                       # MIT
-├── SECURITY.md / CONTRIBUTING.md
-├── .github/workflows/validate.yml # CI: JSON/Python/Shell/PowerShell + gitleaks
+├── ATTRIBUTION.md / THIRD_PARTY_LICENSES/   # تراخيص المهارات الخارجية
+├── SECURITY.md / CONTRIBUTING.md / CODE_OF_CONDUCT.md / SUPPORT.md / CHANGELOG.md
+├── .github/
+│   ├── workflows/validate.yml    # CI: lint + tests + E2E (Linux/Windows) + gitleaks
+│   ├── workflows/scorecard.yml   # OpenSSF Scorecard
+│   ├── dependabot.yml            # تحديث Actions تلقائياً
+│   ├── ISSUE_TEMPLATE/ + PULL_REQUEST_TEMPLATE.md
 ├── templates/
-│   ├── cli.config.template.json   # MCP + hooks + plugins (تُحوَّل حسب النظام)
-│   └── setting.template.json      # مفاتيح تفضيلات عامة فقط
-├── scripts/apply.py            # دمج القوالب في الإعدادات الموجودة (cross-platform)
+│   ├── cli.config.template.json   # MCP (حزم مثبّتة الإصدار) + hooks + plugins
+│   └── setting.template.json      # مفاتيح تفضيلات عامة (تُملأ الفجوات فقط)
+├── scripts/apply.py              # دمج القوالب (cross-platform، يحافظ على hooks الموجودة)
+├── tests/                        # اختبارات hooks و apply.py (unittest)
 └── zcode/
     ├── AGENTS.md               # السلوك العام (Elite Mode)
     ├── agents/                 # 7 وكلاء فرعيين
     ├── commands/               # 4 أوامر
     ├── hooks/                  # block-dangerous.py + format-on-edit.py
-    └── skills/                 # 35 مهارة (مجلدات حقيقية)
+    └── skills/                 # 34 مهارة (مجلدات حقيقية)
 ```
 
 ## ما لا يُنقل (مقصود)
@@ -121,17 +132,16 @@ zcode-elite-dotfiles/
 ## الترخيص والمراجع
 
 - السكربتات والإعدادات والأوامر والوكلاء: عمل أصلي بترخيص [MIT](LICENSE).
-- المهارات (35) منسوخة من مستودعات مفتوحة المصدر — القائمة والتراخيص في [ATTRIBUTION.md](ATTRIBUTION.md).
-- المساهمة: [CONTRIBUTING.md](CONTRIBUTING.md) | الإبلاغ عن ثغرة: [SECURITY.md](SECURITY.md).
+- المهارات (34) منسوخة من مستودعات مفتوحة المصدر — القائمة في [ATTRIBUTION.md](ATTRIBUTION.md) ونصوص التراخيص كاملة في [THIRD_PARTY_LICENSES/](THIRD_PARTY_LICENSES/).
+- `vercel-react-best-practices` أُزيلت لأن مستودعها الأصلي بلا ترخيص يسمح بإعادة التوزيع.
+- المساهمة: [CONTRIBUTING.md](CONTRIBUTING.md) | السلوك: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | الدعم: [SUPPORT.md](SUPPORT.md) | الإبلاغ عن ثغرة: [SECURITY.md](SECURITY.md) | التغييرات: [CHANGELOG.md](CHANGELOG.md).
 
 ## ملاحظات Windows
 
 - **Symlinks**: مهارات المصدر كانت 25 منها روابط رمزية إلى `~/.agents/skills`؛
   هنا نُسخت كمجلدات حقيقية لتعمل على Windows دون صلاحيات خاصة.
-- **Hooks**: `block-dangerous.py` يفترض أوامر bash (`rm`, `git push --force`,
-  `git reset --hard`...). إن كان ZCode على Windows يستخدم PowerShell فقط، فأوامر مثل
-  `Remove-Item -Recurse` غير مغطاة حالياً. `onError: deny` يعني أن غياب Python
-  يعطّل أداة Bash — لذلك المثبّت يتحقق من Python قبل تفعيل الـhooks.
+- **Hooks**: `block-dangerous.py` يغطي أوامر bash الشائعة (rm، force-push، reset --hard، clean -f، dd، curl|sudo sh، find / -delete) **وأوامر PowerShell التدميرية** (`Remove-Item -Recurse` على الجذر/المنزل/الإعدادات، `Format-Volume`، `Stop-Computer`). إنه حارس regex/heuristic وليس محلل shell — الأوامر المُشوّشة قد تتجاوزه. `onError: deny` يعني أن غياب Python يعطّل أداة Bash — لذلك المثبّت يتحقق من Python قبل تفعيل الـhooks.
+- **متصفح Playwright**: شغّل `npx playwright install chromium` مرة واحدة لتشغيل أدوات المتصفح.
 - **MCP**: يُشغَّل عبر `cmd /c npx -y <package>` بدل مسارات Node المطلقة.
 - **الإضافات الخاصة بالنظام** (computer-use, android-emulator, ios-simulator, zcode-cua)
   لم تكن مفعّلة على جهاز المصدر ولا تُثبّت هنا.

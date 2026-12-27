@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""PostToolUse(Edit|Write) formatter — formats the edited file only when the
-project explicitly opts in, so repo style is never fought.
+"""PostToolUse(Edit|Write) formatter — formats the edited file without
+fighting the repo's style.
 
-Opt-in rules:
+Rules:
   .go  -> gofmt (canonical; runs whenever gofmt exists)
   .rs  -> rustfmt (canonical; runs whenever rustfmt exists)
+  .sh  -> shfmt (canonical; runs whenever shfmt exists)
   .py  -> ruff/black only if ruff.toml / pyproject [tool.ruff|tool.black]
-  js/ts/css/html/json/md-like -> prettier only if a prettier config or
-      a prettier dependency exists in the project
-  .sh  -> shfmt whenever shfmt exists
+  js/ts/css/html/json -> prettier only if a prettier config or a prettier
+      dependency exists in the project
 
-Never raises: any error is swallowed (exit 0 always).
+Never raises: any error is swallowed (exit 0 always). Note: prettier may load
+a repo-local prettier.config.js, i.e. it executes project code on edit — only
+projects that already opted in via a prettier config are affected.
 """
 import sys
 import json
@@ -50,7 +52,7 @@ def find_project(path):
 
 def run(cmd, cwd):
     try:
-        subprocess.run(cmd, capture_output=True, timeout=20, cwd=cwd)
+        subprocess.run(cmd, capture_output=True, timeout=15, cwd=cwd)
     except Exception:
         pass
 
@@ -59,6 +61,8 @@ def main():
     try:
         data = json.load(sys.stdin)
     except Exception:
+        return
+    if not isinstance(data, dict):
         return
     tool_input = data.get("tool_input") or data.get("input") or {}
     if not isinstance(tool_input, dict):
@@ -99,5 +103,9 @@ def main():
         run(["shfmt", "-w", path], project)
 
 
-main()
-sys.exit(0)
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        pass
+    sys.exit(0)

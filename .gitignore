@@ -27,3 +27,11 @@
 *.bundle
 *.zip
 *.tmp
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.zcode-backup-*/

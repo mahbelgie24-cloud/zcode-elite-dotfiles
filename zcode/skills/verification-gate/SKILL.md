@@ -1,11 +1,11 @@
 ---
 name: verification-gate
-description: Mandatory verification-gate protocol before claiming success, committing, or delivering work. Use after any non-trivial code change, before git commits, and before delivering high-stakes artifacts. Encodes the planner-generator-evaluator loop (hostile code review, executable tests as the gate, critic acceptance) that measurably adds +5-12pp agentic success on SWE-bench-class evals.
+description: Mandatory verification-gate protocol before claiming success, committing, or delivering work. Use after any non-trivial code change, before git commits, and before delivering high-stakes artifacts. Encodes the planner-generator-evaluator loop: hostile code review, executable tests as the gate, critic acceptance. (The claim that this loop adds +5-12pp on SWE-bench-class evals is unverified — no primary source cited.)
 ---
 
 # Verification Gate Protocol
 
-بوابة التحقق هي أعلى تدخل ROI مُقاس على أداء الوكلاء (+5 إلى +12 نقطة). طبّقها كلما:
+بوابة التحقق حلقة جودة معتمدة في هذا الإعداد (ادعاء أثر رقمي محدد غير مؤكد لغياب مصدر أولي). طبّقها كلما:
 
 - أنجزت تغييراً جوهرياً (multi-file، منطق جديد، تغيير سلوك).
 - اقتربت من commit أو تسليم.

@@ -4,18 +4,26 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
-    name: lint (python, shell, json)
+    name: lint + tests (linux)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -33,7 +41,10 @@ jobs:
           PY
 
       - name: Python syntax
-        run: python3 -m py_compile scripts/apply.py zcode/hooks/*.py
+        run: python3 -m py_compile scripts/apply.py zcode/hooks/*.py tests/*.py
+
+      - name: Unit tests (hooks + apply.py)
+        run: python3 -m unittest discover -s tests -v
 
       - name: Shell syntax
         run: bash -n install.sh uninstall.sh
@@ -41,11 +52,31 @@ jobs:
       - name: ShellCheck
         run: shellcheck install.sh uninstall.sh
 
-  powershell-syntax:
-    name: syntax (powershell)
+      - name: End-to-end install / uninstall (Linux)
+        run: |
+          set -euo pipefail
+          fake_home="$(mktemp -d)"
+          mkdir -p "$fake_home/.zcode/cli" "$fake_home/.zcode/v2"
+          printf '%s' '{"account":"keep","hooks":{"events":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"process","command":"my-guard","args":[]}]}]}}}' \
+            > "$fake_home/.zcode/cli/config.json"
+          HOME="$fake_home" ./install.sh --force
+          test -f "$fake_home/.zcode/AGENTS.md"
+          test "$(ls "$fake_home/.zcode/skills" | wc -l)" -eq 34
+          test "$(ls "$fake_home/.zcode/agents" | wc -l)" -eq 7
+          grep -q 'my-guard' "$fake_home/.zcode/cli/config.json"
+          grep -q '"toolSearchMode": "auto"' "$fake_home/.zcode/v2/setting.json"
+          HOME="$fake_home" ./uninstall.sh --force
+          grep -q '"account":"keep"' "$fake_home/.zcode/cli/config.json"
+          ./install.sh --dry-run --target "$(mktemp -d)" >/dev/null
+
+  powershell:
+    name: powershell + e2e (windows)
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Parse PowerShell scripts
         shell: pwsh
@@ -65,14 +96,46 @@ jobs:
           }
           if ($failed) { exit 1 }
 
+      - name: PSScriptAnalyzer (errors)
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser -Repository PSGallery
+          $issues = Invoke-ScriptAnalyzer -Path ./install.ps1, ./uninstall.ps1 -Severity Error
+          if ($issues) {
+            $issues | Format-Table -AutoSize
+            exit 1
+          }
+          Write-Host '[ok] PSScriptAnalyzer: no errors'
+
+      - name: End-to-end install on Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $target = Join-Path $env:TEMP ("zcode-test-" + [guid]::NewGuid().ToString('N'))
+          powershell -ExecutionPolicy Bypass -File .\install.ps1 -TargetDir $target -Force
+          if ($LASTEXITCODE -ne 0) { throw "install.ps1 failed: $LASTEXITCODE" }
+          if (-not (Test-Path (Join-Path $target 'AGENTS.md'))) { throw 'AGENTS.md missing' }
+          if ((Get-ChildItem (Join-Path $target 'skills')).Count -ne 34) { throw 'skills count mismatch' }
+          $cfg = Get-Content (Join-Path $target 'cli\config.json') -Raw | ConvertFrom-Json
+          if ($cfg.hooks.enabled -ne $true) { throw 'hooks not enabled' }
+          if ($cfg.mcp.servers.memory.env.MEMORY_FILE_PATH -notlike "$target*") { throw 'memory path wrong' }
+          if (Test-Path (Join-Path $target 'hooks\__pycache__')) { throw '__pycache__ copied' }
+          # Second run must be idempotent (no duplicate hooks).
+          powershell -ExecutionPolicy Bypass -File .\install.ps1 -TargetDir $target -Force
+          if ($LASTEXITCODE -ne 0) { throw "second install.ps1 failed: $LASTEXITCODE" }
+          $cfg2 = Get-Content (Join-Path $target 'cli\config.json') -Raw | ConvertFrom-Json
+          if ($cfg2.hooks.events.PreToolUse[0].hooks.Count -ne 1) { throw 'duplicate hooks after re-run' }
+
   secret-scan:
     name: secret scan (gitleaks)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

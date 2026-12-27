@@ -4,13 +4,23 @@
       "context7": {
         "type": "stdio",
         "command": "cmd",
-        "args": ["/c", "npx", "-y", "@upstash/context7-mcp"],
+        "args": [
+          "/c",
+          "npx",
+          "-y",
+          "@upstash/context7-mcp@4.9.20"
+        ],
         "env": {}
       },
       "memory": {
         "type": "stdio",
         "command": "cmd",
-        "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-memory"],
+        "args": [
+          "/c",
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory@2.2.4"
+        ],
         "env": {
           "MEMORY_FILE_PATH": "{{MEMORY_FILE}}"
         }
@@ -18,7 +28,12 @@
       "playwright": {
         "type": "stdio",
         "command": "cmd",
-        "args": ["/c", "npx", "-y", "@playwright/mcp"],
+        "args": [
+          "/c",
+          "npx",
+          "-y",
+          "@playwright/mcp@0.0.88"
+        ],
         "env": {}
       }
     }
@@ -35,8 +50,10 @@
             {
               "type": "process",
               "command": "{{PYTHON}}",
-              "args": ["{{HOOK_PRETOOLUSE}}"],
-              "timeoutMs": 5000,
+              "args": [
+                "{{HOOK_PRETOOLUSE}}"
+              ],
+              "timeoutMs": 10000,
               "statusMessage": "elite-guard: checking command",
               "enabled": true,
               "onError": "deny"
@@ -51,8 +68,10 @@
             {
               "type": "process",
               "command": "{{PYTHON}}",
-              "args": ["{{HOOK_POSTTOOLUSE}}"],
-              "timeoutMs": 20000,
+              "args": [
+                "{{HOOK_POSTTOOLUSE}}"
+              ],
+              "timeoutMs": 30000,
               "statusMessage": "elite-guard: format on edit",
               "enabled": true
             }

@@ -17,9 +17,10 @@ MCP servers).
    `ATTRIBUTION.md`.
 5. **Test before opening a PR:**
    ```bash
-   python3 -m py_compile scripts/apply.py zcode/hooks/*.py
+   python3 -m unittest discover -s tests -v
+   python3 -m py_compile scripts/apply.py zcode/hooks/*.py tests/*.py
    python3 -c "import json,glob; [json.load(open(f)) for f in glob.glob('templates/*.json')]"
-   bash -n install.sh uninstall.sh
+   bash -n install.sh uninstall.sh && shellcheck install.sh uninstall.sh
    ```
    The same checks run in CI (`.github/workflows/validate.yml`).
 

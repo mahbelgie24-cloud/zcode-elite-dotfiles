@@ -1,0 +1,59 @@
+name: Bug report
+description: Something in the installer, hooks, templates or skills is broken
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Never paste secrets, API keys, tokens, or personal file paths.**
+        For security issues use [private reporting](https://github.com/mahbelgie24-cloud/zcode-elite-dotfiles/security/advisories/new) instead.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11 (PowerShell 5.1)
+        - Windows 11 (PowerShell 7)
+        - Linux
+        - macOS
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - install.ps1 / uninstall.ps1
+        - install.sh / uninstall.sh
+        - scripts/apply.py
+        - hooks (block-dangerous.py / format-on-edit.py)
+        - AGENTS.md / agents / commands
+        - skills
+        - CI / repository
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Actual behavior, with the exact command you ran.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant output
+      description: Paste output with secrets removed.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: ZCode version
+      placeholder: e.g. 4.2.1
