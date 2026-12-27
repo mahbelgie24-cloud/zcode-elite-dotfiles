@@ -11,6 +11,11 @@ description: Deep multi-source research protocol with parallel elite-researcher 
 - أي ادعاء سيُبنى عليه قرار.
 - طلب صيغ بـ "الأحدث" أو "وفق أعلى المعايير".
 
+## قواعد من AGENTS.md (إلزامية — حرفياً)
+
+- For any fast-moving factual/technical claim ("الأحدث", best practice, benchmarks, versions): search the web, prefer primary sources (official docs, papers) with dates, and cite links.
+- State the source date when the topic moves fast. Never present stale knowledge as current.
+
 ## البروتوكول
 
 1. **التقسيم**: 2-4 محاور مستقلة قابلة للتفرع المتوازي.

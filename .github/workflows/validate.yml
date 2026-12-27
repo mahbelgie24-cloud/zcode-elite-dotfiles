@@ -61,7 +61,7 @@ jobs:
             > "$fake_home/.zcode/cli/config.json"
           HOME="$fake_home" ./install.sh --force
           test -f "$fake_home/.zcode/AGENTS.md"
-          test "$(ls "$fake_home/.zcode/skills" | wc -l)" -eq 34
+          test "$(ls "$fake_home/.zcode/skills" | wc -l)" -eq 38
           test "$(ls "$fake_home/.zcode/agents" | wc -l)" -eq 7
           grep -q 'my-guard' "$fake_home/.zcode/cli/config.json"
           grep -q '"toolSearchMode": "auto"' "$fake_home/.zcode/v2/setting.json"
@@ -118,7 +118,7 @@ jobs:
           powershell -ExecutionPolicy Bypass -File .\install.ps1 -TargetDir $target -Force
           if ($LASTEXITCODE -ne 0) { throw "install.ps1 failed: $LASTEXITCODE" }
           if (-not (Test-Path (Join-Path $target 'AGENTS.md'))) { throw 'AGENTS.md missing' }
-          if ((Get-ChildItem (Join-Path $target 'skills')).Count -ne 34) { throw 'skills count mismatch' }
+          if ((Get-ChildItem (Join-Path $target 'skills')).Count -ne 38) { throw 'skills count mismatch' }
           $cfg = Get-Content (Join-Path $target 'cli\config.json') -Raw | ConvertFrom-Json
           if ($cfg.hooks.enabled -ne $true) { throw 'hooks not enabled' }
           if ($cfg.mcp.servers.memory.env.MEMORY_FILE_PATH -notlike "$target*") { throw 'memory path wrong' }

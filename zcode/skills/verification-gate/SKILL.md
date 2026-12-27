@@ -1,6 +1,6 @@
 ---
 name: verification-gate
-description: Mandatory verification-gate protocol before claiming success, committing, or delivering work. Use after any non-trivial code change, before git commits, and before delivering high-stakes artifacts. Encodes the planner-generator-evaluator loop: hostile code review, executable tests as the gate, critic acceptance. (The claim that this loop adds +5-12pp on SWE-bench-class evals is unverified — no primary source cited.)
+description: "Mandatory verification-gate protocol before claiming success, committing, or delivering work. Use after any non-trivial code change, before git commits, and before delivering high-stakes artifacts. Encodes the planner-generator-evaluator loop: hostile code review, executable tests as the gate, critic acceptance. (The claim that this loop adds +5-12pp on SWE-bench-class evals is unverified — no primary source cited.)"
 ---
 
 # Verification Gate Protocol

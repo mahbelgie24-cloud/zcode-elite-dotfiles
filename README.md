@@ -37,7 +37,7 @@
 4. السكربت:
    - يتحقق من Python (و Node.js) ويطبع أوامر `winget` إن غابا،
    - يأخذ نسخة احتياطية لأي إعدادات موجودة في `%USERPROFILE%\.zcode-backup-<timestamp>`،
-   - ينسخ `AGENTS.md`, `agents/`, `commands/`, `skills/` (34 مهارة كمجلدات حقيقية)، `hooks/`،
+   - ينسخ `AGENTS.md`, `agents/`, `commands/`, `skills/` (38 مهارة كمجلدات حقيقية)، `hooks/`،
    - **يدمج** (لا يستبدل) `cli\config.json` و`v2\setting.json` مع الحفاظ على حسابك وتسجيلات دخولك،
    - يختبر hook الحماية تلقائياً.
 
@@ -82,7 +82,7 @@ cd zcode-elite-dotfiles
 3. **الأوامر**: `/elite`, `/research`, `/review-full`, `/verify`.
 4. **الوكلاء**: `elite-architect`, `elite-code-reviewer`, `elite-critic`,
    `elite-debugger`, `elite-researcher`, `elite-security-auditor`, `elite-ui-reviewer`.
-5. **المهارات**: 34 مهارة ظاهرة في قائمة المهارات.
+5. **المهارات**: 38 مهارة ظاهرة في قائمة المهارات.
 6. **MCP**: أدوات `context7`, `memory`, `playwright` تعمل (تحتاج Node.js واتصال إنترنت
    أول مرة لتنزيل الحزم عبر `npx`).
 7. **الإعدادات**: `toolSearchMode = auto`، `memoryEnabled = false`،
@@ -117,7 +117,7 @@ zcode-elite-dotfiles/
     ├── agents/                 # 7 وكلاء فرعيين
     ├── commands/               # 4 أوامر
     ├── hooks/                  # block-dangerous.py + format-on-edit.py
-    └── skills/                 # 34 مهارة (مجلدات حقيقية)
+    └── skills/                 # 38 مهارة (مجلدات حقيقية)
 ```
 
 ## ما لا يُنقل (مقصود)
@@ -132,7 +132,7 @@ zcode-elite-dotfiles/
 ## الترخيص والمراجع
 
 - السكربتات والإعدادات والأوامر والوكلاء: عمل أصلي بترخيص [MIT](LICENSE).
-- المهارات (34) منسوخة من مستودعات مفتوحة المصدر — القائمة في [ATTRIBUTION.md](ATTRIBUTION.md) ونصوص التراخيص كاملة في [THIRD_PARTY_LICENSES/](THIRD_PARTY_LICENSES/).
+- المهارات (38): 32 منسوخة من مستودعات مفتوحة المصدر (القائمة في [ATTRIBUTION.md](ATTRIBUTION.md) ونصوص التراخيص كاملة في [THIRD_PARTY_LICENSES/](THIRD_PARTY_LICENSES/)) + 6 مهارات أصلية (`deep-research`, `verification-gate`, `elite-ui-standards`, `elite-zero-cost`, `elite-guardrails`, `elite-runtime-policy`).
 - `vercel-react-best-practices` أُزيلت لأن مستودعها الأصلي بلا ترخيص يسمح بإعادة التوزيع.
 - المساهمة: [CONTRIBUTING.md](CONTRIBUTING.md) | السلوك: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | الدعم: [SUPPORT.md](SUPPORT.md) | الإبلاغ عن ثغرة: [SECURITY.md](SECURITY.md) | التغييرات: [CHANGELOG.md](CHANGELOG.md).
 

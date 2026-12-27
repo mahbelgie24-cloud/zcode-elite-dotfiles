@@ -1,8 +1,8 @@
 # Attribution — third-party skills
 
-The `zcode/skills/` directory contains 34 skills copied **unmodified** from
-open-source repositories (resolved to real directories for Windows
-compatibility). Each skill remains under its upstream license; the full
+The `zcode/skills/` directory contains 38 skills: 32 copied **unmodified**
+from open-source repositories (resolved to real directories for Windows
+compatibility) and 6 original skills authored in this repository. Each skill remains under its upstream license; the full
 license texts are in [`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/) and
 `THIRD_PARTY_LICENSES/NOTICE.md`.
 
@@ -15,7 +15,7 @@ license texts are in [`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES/) and
 | `code-review` | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT | `mattpocock-skills-LICENSE.txt` |
 | `systematic-debugging`, `test-driven-development`, `writing-plans` | [obra/superpowers](https://github.com/obra/superpowers) | MIT | `obra-superpowers-LICENSE.txt` |
 | `browser-testing-with-devtools`, `security-and-hardening` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | MIT | `addyosmani-agent-skills-LICENSE.txt` |
-| `deep-research`, `verification-gate` | local (original) | MIT (this repo) | [`LICENSE`](LICENSE) |
+| `deep-research`, `verification-gate`, `elite-ui-standards`, `elite-zero-cost`, `elite-guardrails`, `elite-runtime-policy` | local (original) | MIT (this repo) | [`LICENSE`](LICENSE) |
 
 > `vercel-react-best-practices` (from `vercel-labs/agent-skills`) was **removed**
 > because that repository ships no license file and redistribution is not
