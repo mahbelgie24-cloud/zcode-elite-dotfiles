@@ -162,7 +162,7 @@ $proc = [System.Diagnostics.Process]::Start($psi)
 $proc.StandardInput.Write($payload)
 $proc.StandardInput.Close()
 $hookStderr = $proc.StandardError.ReadToEnd()
-$null = $proc.StandardOutput.ReadToEnd()
+$hookStdout = $proc.StandardOutput.ReadToEnd()
 if (-not $proc.WaitForExit(15000)) {
     try { $proc.Kill() } catch { }
     $hookCode = -1
@@ -173,7 +173,9 @@ if ($hookCode -eq 2) {
     Write-Ok "guard blocks 'rm -rf /' (exit 2)"
 } else {
     Write-Host "Guard self-test failed (exit $hookCode, expected 2)." -ForegroundColor Red
-    if ($hookStderr) { Write-Host $hookStderr.Trim() -ForegroundColor Red }
+    Write-Host "  args: $($psi.Arguments)" -ForegroundColor DarkGray
+    Write-Host "  stdout: [$hookStdout]" -ForegroundColor DarkGray
+    Write-Host "  stderr: [$hookStderr]" -ForegroundColor DarkGray
     Write-Host "The hooks are fail-closed; fix Python and re-run before using ZCode." -ForegroundColor Red
     exit 1
 }
