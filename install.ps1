@@ -142,25 +142,38 @@ $pyArgs += @($ApplyScript, '--target', $TargetDir, '--templates', $TemplatesDir,
 if ($LASTEXITCODE -ne 0) { throw "apply.py failed with exit code $LASTEXITCODE" }
 Write-Ok "config merged"
 
-# 6) Self-test the guard hook (PS 5.1 turns native stderr into a terminating
-#    error when $ErrorActionPreference is 'Stop', so relax it locally).
+# 6) Self-test the guard hook through .NET Process (robust on PS 5.1: no
+#    pipeline encoding quirks, native stderr never becomes a terminating error).
 Write-Step "Verifying the PreToolUse guard"
-$hookArgs = @()
-if ($pyPrefix) { $hookArgs += $pyPrefix }
-$hookArgs += (Join-Path $TargetDir 'hooks\block-dangerous.py')
 $payload = '{"tool_input":{"command":"rm -rf /"}}'
-$previous = $ErrorActionPreference
-$ErrorActionPreference = 'Continue'
-try {
-    $null = $payload | & $pyExe @hookArgs 2>&1
-    $hookCode = $LASTEXITCODE
-} finally {
-    $ErrorActionPreference = $previous
+$hookScript = Join-Path $TargetDir 'hooks\block-dangerous.py'
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $pyExe
+$hookArgList = @()
+if ($pyPrefix) { $hookArgList += $pyPrefix }
+$hookArgList += $hookScript
+$psi.Arguments = ($hookArgList | ForEach-Object { '"' + ($_ -replace '"', '\"') + '"' }) -join ' '
+$psi.UseShellExecute = $false
+$psi.RedirectStandardInput = $true
+$psi.RedirectStandardOutput = $true
+$psi.RedirectStandardError = $true
+$psi.CreateNoWindow = $true
+$proc = [System.Diagnostics.Process]::Start($psi)
+$proc.StandardInput.Write($payload)
+$proc.StandardInput.Close()
+$hookStderr = $proc.StandardError.ReadToEnd()
+$null = $proc.StandardOutput.ReadToEnd()
+if (-not $proc.WaitForExit(15000)) {
+    try { $proc.Kill() } catch { }
+    $hookCode = -1
+} else {
+    $hookCode = $proc.ExitCode
 }
 if ($hookCode -eq 2) {
     Write-Ok "guard blocks 'rm -rf /' (exit 2)"
 } else {
     Write-Host "Guard self-test failed (exit $hookCode, expected 2)." -ForegroundColor Red
+    if ($hookStderr) { Write-Host $hookStderr.Trim() -ForegroundColor Red }
     Write-Host "The hooks are fail-closed; fix Python and re-run before using ZCode." -ForegroundColor Red
     exit 1
 }
