@@ -124,6 +124,30 @@ class GuardEncodingTest(unittest.TestCase):
         code, _ = run_hook(GUARD, payload)
         self.assertEqual(code, 0)
 
+    def test_utf8_bom_payload_is_parsed(self):
+        payload = b"\xef\xbb\xbf" + json.dumps({"tool_input": {"command": "rm -rf /"}}).encode("utf-8")
+        code, _ = run_hook(GUARD, payload)
+        self.assertEqual(code, 2)
+
+    def test_utf16le_bom_payload_is_parsed(self):
+        payload = json.dumps({"tool_input": {"command": "rm -rf /"}}).encode("utf-16")
+        code, _ = run_hook(GUARD, payload)
+        self.assertEqual(code, 2)
+
+    def test_utf16le_no_bom_payload_is_parsed(self):
+        payload = json.dumps({"tool_input": {"command": "rm -rf /"}}).encode("utf-16-le")
+        code, _ = run_hook(GUARD, payload)
+        self.assertEqual(code, 2)
+
+    def test_formatter_handles_bom_and_utf16(self):
+        for payload in (
+            b"\xef\xbb\xbf" + json.dumps({"tool_input": {"file_path": "/nonexistent.py"}}).encode(),
+            json.dumps({"tool_input": {"file_path": "/nonexistent.py"}}).encode("utf-16"),
+        ):
+            with self.subTest(payload=payload[:6]):
+                code, _ = run_hook(FORMATTER, payload)
+                self.assertEqual(code, 0)
+
 
 class FormatterContractTest(unittest.TestCase):
     def test_always_exit_zero_on_garbage(self):

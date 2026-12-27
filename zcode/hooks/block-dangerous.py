@@ -158,9 +158,23 @@ def check(command):
     return None
 
 
+def decode_payload(raw):
+    """Decode stdin robustly: PowerShell may send UTF-8 with BOM or UTF-16."""
+    if raw.startswith(b"\xff\xfe") or raw.startswith(b"\xfe\xff"):
+        return raw.decode("utf-16", errors="replace")
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raw = raw[3:]
+    if len(raw) >= 2 and raw[1:2] == b"\x00":
+        try:
+            return raw.decode("utf-16-le")
+        except UnicodeDecodeError:
+            pass
+    return raw.decode("utf-8", errors="replace")
+
+
 def main():
     try:
-        data = json.loads(sys.stdin.buffer.read().decode("utf-8", errors="replace"))
+        data = json.loads(decode_payload(sys.stdin.buffer.read()).strip())
     except Exception:
         sys.exit(0)  # fail-open: unparseable input never blocks
     if not isinstance(data, dict):

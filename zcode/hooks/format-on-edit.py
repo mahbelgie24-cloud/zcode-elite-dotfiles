@@ -57,9 +57,27 @@ def run(cmd, cwd):
         pass
 
 
+def read_payload():
+    """Decode stdin robustly: PowerShell may send UTF-8 with BOM or UTF-16."""
+    raw = sys.stdin.buffer.read()
+    if raw.startswith(b"\xff\xfe") or raw.startswith(b"\xfe\xff"):
+        text = raw.decode("utf-16", errors="replace")
+    else:
+        if raw.startswith(b"\xef\xbb\xbf"):
+            raw = raw[3:]
+        if len(raw) >= 2 and raw[1:2] == b"\x00":
+            try:
+                text = raw.decode("utf-16-le")
+            except UnicodeDecodeError:
+                text = raw.decode("utf-8", errors="replace")
+        else:
+            text = raw.decode("utf-8", errors="replace")
+    return json.loads(text.strip())
+
+
 def main():
     try:
-        data = json.load(sys.stdin)
+        data = read_payload()
     except Exception:
         return
     if not isinstance(data, dict):
