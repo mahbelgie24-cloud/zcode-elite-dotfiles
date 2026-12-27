@@ -50,7 +50,12 @@ if [ "$FORCE" -eq 0 ] && pgrep -x zcode >/dev/null 2>&1; then
 fi
 
 if [ -z "$BACKUP_DIR" ]; then
-  BACKUP_DIR="$(ls -dt "$HOME"/.zcode-backup-* 2>/dev/null | head -n 1 || true)"
+  # Timestamped names sort chronologically: the last match is the newest.
+  for dir in "$HOME"/.zcode-backup-*; do
+    if [ -d "$dir" ]; then
+      BACKUP_DIR="$dir"
+    fi
+  done
 fi
 if [ -z "$BACKUP_DIR" ] || [ ! -d "$BACKUP_DIR" ]; then
   echo "No .zcode-backup-* directory found under $HOME" >&2
